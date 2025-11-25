@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.H.I.E.L.D</title>
+    <link rel="icon" type="image/png" href="/images/SHIELD-LOGO.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #18191a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #e4e6eb;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* SHIELD Header */
+        .shield-header {
+            background: #242526;
+            border-bottom: 1px solid #3a3b3c;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .shield-logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d88ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .shield-subtitle {
+            font-size: 11px;
+            color: #b0b3b8;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* Main Container */
+        .content-wrapper {
+            padding: 24px 16px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #e4e6eb;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-left: 12px;
+            border-left: 3px solid #2d88ff;
+        }
+
+        /* Suggestion Cards */
+        .suggestion-card {
+            background: #242526;
+            border: 1px solid #3a3b3c;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            min-height: 220px;
+        }
+
+        .suggestion-card:hover {
+            border-color: #4e4f50;
+            transform: translateY(-2px);
+        }
+
+        .suggestion-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Grid Layout */
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* Mobile Layout */
+        @media (max-width: 768px) {
+            .suggestions-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .shield-logo {
+                font-size: 20px;
+            }
+
+            .content-wrapper {
+                padding: 20px 12px;
+            }
+
+            .shield-header {
+                padding: 12px 0;
+            }
+        }
+
+        /* Status Indicator */
+        .status-bar {
+            background: #242526;
+            border: 1px solid #3a3b3c;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .status-item {
+            font-size: 13px;
+            color: #b0b3b8;
+            font-weight: 400;
+        }
+
+        .status-value {
+            color: #2d88ff;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #b0b3b8;
+            font-size: 14px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .loading::after {
+            content: '...';
+        }
+
+        /* Clean minimal styling */
+        .shield-header .container {
+            padding: 0 16px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #18191a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3a3b3c;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4e4f50;
+        }
+    </style>
+</head>
+<body>
+    <!-- SHIELD Header -->
+    <div class="shield-header">
+        <div class="container">
+            <div class="shield-logo">
+                ◢ SHIELD INTELLIGENCE
+            </div>
+            <div class="shield-subtitle">Strategic Hazard Intervention Espionage Logistics Directorate</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                Timestamp Analysis: <span class="status-value" id="timestamp-count">0</span>/11
+            </div>
+            <div class="status-item">
+                Active Feeds: <span class="status-value">20</span>
+            </div>
+            <div class="status-item">
+                Classification: <span class="status-value">Level 7</span>
+            </div>
+        </div>
+
+        <!-- Section Title -->
+        <div class="section-title">Recommended Intelligence Feeds</div>
+
+        <!-- Loading State -->
+        <div class="loading" id="loading">Analyzing temporal patterns</div>
+
+        <!-- Suggestions Grid -->
+        <div class="suggestions-grid" id="suggestions-grid"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class SHIELDFeedSystem {
+            constructor() {
+                this.TOTAL_IMAGES = 60;
+                this.SUGGESTIONS_TO_SHOW = 20;
+                this.MAX_TIMESTAMPS = 10;
+                this.STORAGE_KEY = 'shield_timestamps';
+                this.timestamps = [];
+                this.init();
+            }
+
+            init() {
+                this.loadTimestamps();
+                this.addCurrentTimestamp();
+                this.saveTimestamps();
+                this.generateSuggestions();
+                this.updateStatusBar();
+            }
+
+            loadTimestamps() {
+                const stored = localStorage.getItem(this.STORAGE_KEY);
+                if (stored) {
+                    this.timestamps = JSON.parse(stored);
+                    if (this.timestamps.length > this.MAX_TIMESTAMPS) {
+                        this.timestamps = this.timestamps.slice(-this.MAX_TIMESTAMPS);
+                    }
+                }
+            }
+
+            addCurrentTimestamp() {
+                const now = new Date();
+                const timestamp = {
+                    hour: now.getHours(),
+                    minute: now.getMinutes(),
+                    second: now.getSeconds(),
+                    millisecond: now.getMilliseconds(),
+                    full: now.getTime()
+                };
+                this.timestamps.push(timestamp);
+            }
+
+            saveTimestamps() {
+                const toSave = this.timestamps.slice(-this.MAX_TIMESTAMPS);
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(toSave));
+            }
+
+            generateIndices() {
+                const indices = new Set();
+                
+                let seed = 0;
+                this.timestamps.forEach((ts, idx) => {
+                    seed += ts.hour * (idx + 1);
+                    seed += ts.minute * (idx + 2);
+                    seed += ts.second * (idx + 3);
+                    seed += Math.floor(ts.millisecond / 10) * (idx + 4);
+                });
+
+                let currentSeed = seed;
+                let attempts = 0;
+                const maxAttempts = 1000;
+
+                while (indices.size < this.SUGGESTIONS_TO_SHOW && attempts < maxAttempts) {
+                    let hash = currentSeed;
+                    
+                    for (let i = 0; i < this.timestamps.length; i++) {
+                        const ts = this.timestamps[i];
+                        hash = (hash * 31 + ts.hour) % 9973;
+                        hash = (hash * 37 + ts.minute) % 9973;
+                        hash = (hash * 41 + ts.second) % 9973;
+                        hash = (hash * 43 + Math.floor(ts.millisecond / 10)) % 9973;
+                        hash = (hash + indices.size * 17) % 9973;
+                    }
+
+                    const index = hash % this.TOTAL_IMAGES;
+                    indices.add(index);
+                    
+                    currentSeed = (currentSeed * 1103515245 + 12345 + attempts) % 2147483647;
+                    attempts++;
+                }
+
+                // Convert to array without sorting
+                return Array.from(indices);
+            }
+
+            generateSuggestions() {
+                const grid = document.getElementById('suggestions-grid');
+                const loading = document.getElementById('loading');
+                
+                loading.classList.add('active');
+                grid.innerHTML = '';
+
+                setTimeout(() => {
+                    const indices = this.generateIndices();
+                    
+                    indices.forEach(index => {
+                        const card = this.createSuggestionCard(index);
+                        grid.appendChild(card);
+                    });
+
+                    loading.classList.remove('active');
+                }, 200);
+            }
+
+            createSuggestionCard(index) {
+                const col = document.createElement('div');
+                
+                const card = document.createElement('div');
+                card.className = 'suggestion-card';
+                
+                const img = document.createElement('img');
+                img.src = `/images/random-${String(index).padStart(2, '0')}.jpg`;
+                img.alt = `Intelligence Feed ${index}`;
+                img.className = 'suggestion-img';
+                img.loading = 'lazy';
+                
+                img.onerror = function() {
+                    this.src = `https://via.placeholder.com/640x360/242526/2d88ff?text=CLASSIFIED+${index}`;
+                };
+
+                card.appendChild(img);
+                col.appendChild(card);
+                
+                return col;
+            }
+
+            updateStatusBar() {
+                const count = document.getElementById('timestamp-count');
+                count.textContent = this.timestamps.length;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new SHIELDFeedSystem();
+        });
+    </script>
+</body>
+</html>
